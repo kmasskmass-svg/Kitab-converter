@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>محوِّل الكتب إلى وورد</title>
-<!-- صورة المشاركة في واتساب وغيره: غيّر SITE_URL إلى رابط موقعك على GitHub Pages -->
+<!-- صورة المشاركة في واتساب وغيره (الرابط يجب أن يكون كاملًا، ويُغيَّر v عند تغيير الصورة ليحدّث واتساب نسخته المحفوظة) -->
 <meta name="description" content="حوّل كتب PDF العربية، النصية والمصوّرة، إلى وورد مع تصحيح الآيات من نص المصحف وتجهيزها للمكتبة الشاملة. إعداد: كليب بن أحمد الزهراني">
 <meta name="author" content="كليب بن أحمد الزهراني">
 <meta property="og:type" content="website">
@@ -12,15 +12,15 @@
 <meta property="og:site_name" content="محوِّل الكتب إلى وورد">
 <meta property="og:title" content="محوِّل الكتب إلى وورد">
 <meta property="og:description" content="حوّل كتب PDF العربية، النصية والمصوّرة، إلى وورد مع تصحيح الآيات من نص المصحف. إعداد: كليب بن أحمد الزهراني">
-<meta property="og:url" content="https://SITE_URL/">
-<meta property="og:image" content="https://SITE_URL/og-image.jpg">
-<meta property="og:image:secure_url" content="https://SITE_URL/og-image.jpg">
+<meta property="og:url" content="https://kmasskmass-svg.github.io/Kitab-converter/">
+<meta property="og:image" content="https://kmasskmass-svg.github.io/Kitab-converter/og-image.jpg?v=2">
+<meta property="og:image:secure_url" content="https://kmasskmass-svg.github.io/Kitab-converter/og-image.jpg?v=2">
 <meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
 <meta property="og:image:alt" content="محوِّل الكتب إلى وورد — إعداد: كليب بن أحمد الزهراني">
 <meta name="twitter:card" content="summary_large_image">
-<meta name="twitter:image" content="https://SITE_URL/og-image.jpg">
+<meta name="twitter:image" content="https://kmasskmass-svg.github.io/Kitab-converter/og-image.jpg?v=2">
 <meta name="theme-color" content="#0B4F45">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B4F45'/%3E%3Crect x='14' y='12' width='26' height='34' rx='4' fill='%23fff'/%3E%3Crect x='24' y='20' width='26' height='34' rx='4' fill='%23E3B35A'/%3E%3Cpath d='M30 30h14M30 36h14M30 42h9' stroke='%230B4F45' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
@@ -7548,7 +7548,7 @@ function isNoiseLine(l) {
   if (dens >= 0.25 || (dens >= 0.12 && !(l.c < 35))) return false;  // نص مشكول (آيات غالبًا): يبقى ليُصحَّح
   const avgLen = keys.reduce((a, k) => a + k.length, 0) / keys.length;
   const ok = keys.filter(k => k.length >= 3 && Dict.wordish(k)).length / keys.length;
-  if (keys.some(k => k.length >= 4 && Dict.z(k) >= 4)) return false;  // فيه كلمة شائعة مقروءة: سطر حقيقي ضعيف القراءة
+  if (keys.some(k => k.length >= 4 && (Dict.z(k) >= 4 || /قوله|تعال/.test(k)))) return false;  // فيه كلمة شائعة مقروءة: سطر حقيقي ضعيف القراءة
   if (avgLen < 2.8 && ok < 0.4) return true;                       // شظايا حروف من الزخارف والإطارات
   if (l.c != null && l.c < 32 && dens < 0.05) return true;          // ثقة ضئيلة بلا تشكيل ولا كلمة شائعة
   return l.c != null ? (ok < 0.4 && l.c < 45) : ok < 0.15;
