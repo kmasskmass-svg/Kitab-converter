@@ -7548,7 +7548,7 @@ function isNoiseLine(l) {
   if (dens >= 0.25 || (dens >= 0.12 && !(l.c < 35))) return false;  // نص مشكول (آيات غالبًا): يبقى ليُصحَّح
   const avgLen = keys.reduce((a, k) => a + k.length, 0) / keys.length;
   const ok = keys.filter(k => k.length >= 3 && Dict.wordish(k)).length / keys.length;
-  if (keys.some(k => k.length >= 4 && (Dict.z(k) >= 4 || /قوله|تعال/.test(k)))) return false;  // فيه كلمة شائعة مقروءة: سطر حقيقي ضعيف القراءة
+  if (keys.some(k => k.length >= 4 && Dict.z(k) >= 4)) return false;  // فيه كلمة شائعة مقروءة: سطر حقيقي ضعيف القراءة
   if (avgLen < 2.8 && ok < 0.4) return true;                       // شظايا حروف من الزخارف والإطارات
   if (l.c != null && l.c < 32 && dens < 0.05) return true;          // ثقة ضئيلة بلا تشكيل ولا كلمة شائعة
   return l.c != null ? (ok < 0.4 && l.c < 45) : ok < 0.15;
