@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026.11.30-3">
+<meta name="app-version" content="2026.12.01-1">
 <script>
 // يتحقق عند كل دخول من آخر إصدار منشور (version.json)؛ إن كان الجهاز يعرض نسخة قديمة محفوظة أعاد تحميل الصفحة من الخادم
 (function () {
@@ -451,7 +451,7 @@ code,kbd{font-family:ui-monospace,Consolas,monospace;background:var(--sunk);padd
     </main>
   </div>
   <footer class="foot">
-    <span>محوِّل الكتب إلى وورد — إعداد: <b>كليب بن أحمد الزهراني</b> · الإصدار <span id="ver">2026.11.30-3</span></span>
+    <span>محوِّل الكتب إلى وورد — إعداد: <b>كليب بن أحمد الزهراني</b> · الإصدار <span id="ver">2026.12.01-1</span></span>
     <span>نص المصحف ومعجم الألفاظ مرخّصان بـ CC BY-SA 4.0 (تفاصيل المصادر في ملف README)</span>
   </footer>
 </div>
@@ -6734,7 +6734,7 @@ const toEn = s => String(s).replace(/[٠-٩]/g, d => d.charCodeAt(0) - 0x660).re
 
 /* ============ منطق النص (لا يعتمد على الواجهة) ============ */
 const Core = (() => {
-  const PRES = /[ﭐ-﷿ﹰ-﻾]+/g;
+  const PRES = /[\uFB00-\uFDFF\uFE70-\uFEFE]+/g;
   const CTRL = /[\u0000-\u0008\u000B-\u001F\u007F-\u009F​-‏‪-‮⁦-⁩﻿­]/g;
   const MIRROR = {"(":")",")":"(","[":"]","]":"[","{":"}","}":"{","«":"»","»":"«","<":">",">":"<"};
   const BR = /[()\[\]{}«»]/, OPEN_OF = {")":"(","]":"[","}":"{","»":"«"};
@@ -6789,7 +6789,9 @@ const Core = (() => {
 
   const PIOUS = [["ملسو هيلع هللا ىلص", "ﷺ"], ["لجو زع", "عز وجل"], ["ىلاعت و هناحبس", "سبحانه وتعالى"], ["ىلاعت هللا همحر", "رحمه الله تعالى"], ["هنع هللا يضر", "رضي الله عنه"], ["امهنع هللا يضر", "رضي الله عنهما"], ["اهنع هللا يضر", "رضي الله عنها"], ["مالسلا هيلع", "عليه السلام"]];
   const fixPious = s => { for (const [a, b] of PIOUS) s = s.split(a).join(b); return s.replace(/(^|[\s(«])هللا(?=[\s)»،.:]|$)/g, "$1الله"); };
-  const norm = s => fixPious(s.replace(PRES, m => /^[ﷰ-﷿]+$/.test(m) ? m : m.normalize("NFKC"))).replace(CTRL, "").replace(/[ \t ]+/g, " ").trim();
+  // رمز خاص (منطقة الاستخدام الخاص) بعد ذكر النبي = ﷺ، وغيره يُحذف
+  const fixPUA = s => /[\uE000-\uF8FF]/.test(s) ? s.replace(/[\uE000-\uF8FF]/g, (m, i, str) => /(?:نبي|نبيه|نبينا|رسول|رسوله|رسول الله|المصطفى)[^ء-ي]*$/.test(str.slice(Math.max(0, i - 30), i).replace(/[\u064B-\u0652\u0670]/g, "")) ? " ﷺ" : "") : s;
+  const norm = s => fixPious(fixPUA(s.replace(PRES, m => /^[ﷰ-﷿]+$/.test(m) ? m : m.normalize("NFKC")))).replace(/ٱ[\u064B-\u0652]*/g, "ا").replace(CTRL, "").replace(/[ \t ]+/g, " ").trim();
 
   function reverseVisual(s) {
     const r = [...s].reverse().map(c => MIRROR[c] || c).join("");
@@ -6806,13 +6808,20 @@ const Core = (() => {
   }
 
   // أسطر النص المضمَّن من عناصر pdf.js، مع اختيار الاتجاه الأصح
+  // خطوط المصحف (QCF) تضع لكل كلمة رمزًا من نطاق الحروف المركّبة، فتخرج حروفًا لا معنى لها
+  const QP = "\u2063", QCF_RE = /[\uFB50-\uFD3D\uFD40-\uFDEF]/g;
+  function isQcf(s) {
+    const n = (s.match(QCF_RE) || []).length; if (!n) return false;
+    const L = s.replace(/\s/g, "").length;
+    return n / L >= 0.6;
+  }
   function linesFromItems(items, dirPref) {
     const its = [];
     for (const i of items) {
       if (!i.str || !i.str.trim()) continue;
       const t = i.transform;
       const h = i.height || Math.hypot(t[2], t[3]) || 10;
-      its.push({ s: i.str, x: t[4], y: t[5], w: i.width || 0, h });
+      its.push({ s: i.str, x: t[4], y: t[5], w: i.width || 0, h, q: isQcf(i.str) });
     }
     its.sort((a, b) => b.y - a.y || b.x - a.x);
     const groups = [];
@@ -6827,13 +6836,17 @@ const Core = (() => {
     }
     const build = (g, visual) => {
       const a = g.items.slice().sort((p, q) => visual ? p.x - q.x : q.x - p.x);
-      let out = "", prev = null;
+      let out = "", prev = null, lastQ = false;
       for (const it of a) {
-        if (prev) {
+        // كلمات خط المصحف الخاص: علامة واحدة مكان المقطع كله، تُقرأ ضوئيًّا لاحقًا
+        if (it.q) { if (!lastQ) { if (out && !/\s$/.test(out)) out += " "; out += QP; } lastQ = true; prev = null; continue; }
+        const markOnly = /^[\u064B-\u065F\u0670\s]+$/.test(it.s);
+        if (lastQ) { out += " "; lastQ = false; }
+        else if (prev && !markOnly) {
           const gap = visual ? it.x - (prev.x + prev.w) : prev.x - (it.x + it.w);
           if (gap > 0.18 * Math.min(prev.h, it.h) && !/\s$/.test(out) && !/^\s/.test(it.s)) out += " ";
         }
-        out += it.s; prev = it;
+        out += it.s; if (!markOnly) prev = it;
       }
       return fixBrackets(visual ? norm(reverseVisual(out)) : norm(out));
     };
@@ -6853,9 +6866,13 @@ const Core = (() => {
       const hs = g.items.map(i => i.h).sort((a, b) => a - b);
       const xs = g.items.flatMap(i => [i.x, i.x + i.w]);
       const r = Math.max(...xs);
-      const raw = g.items.map(i => i.s).join("");
-      const qcf = (raw.match(/[\uFB50-\uFBFF]/g) || []).length >= 2;
-      out.push({ t: texts[k], size: hs[hs.length >> 1], w: r - Math.min(...xs), r, ...(qcf ? { qcf: true, bb: [Math.min(...xs), g.y - g.h * 0.45, r, g.y + g.h * 1.05] } : {}) });
+      const qi = g.items.filter(i => i.q), nq = qi.reduce((n, i) => n + (i.s.match(QCF_RE) || []).length, 0);
+      const qcf = texts[k].includes(QP) && (nq >= 2 || (nq >= 1 && /[﴿﴾]/.test(texts[k])));
+      let t = texts[k];
+      if (!qcf && t.includes(QP)) t = t.split(QP).join(" ").replace(/ {2,}/g, " ").trim();
+      if (!t) return;
+      const qx = qi.flatMap(i => [i.x, i.x + i.w]);
+      out.push({ t, size: hs[hs.length >> 1], w: r - Math.min(...xs), r, ...(qcf ? { qcf: true, bb: [Math.min(...qx), g.y - g.h * 0.45, Math.max(...qx), g.y + g.h * 1.05] } : {}) });
     });
     return out;
   }
@@ -6998,7 +7015,7 @@ const Core = (() => {
   const keyOf = s => s.replace(/[ً-ْٰـ]/g, "").replace(/[^\p{L}\p{N}]/gu, "").replace(/[أإآٱ]/g, "ا");
   const mixed = k => /[ء-ي]/.test(k) && /[A-Za-z0-9]/.test(k);
 
-  return { fixBrackets, garbledCount, stripGarbled, spacingFix, ocrClean, linesFromItems, linesFromOcrData, needsOcr, headerKeys, compose, norm, reverseVisual, arScore, keyOf, mixed, END_RE };
+  return { fixBrackets, garbledCount, stripGarbled, spacingFix, ocrClean, linesFromItems, linesFromOcrData, needsOcr, QP, headerKeys, compose, norm, reverseVisual, arScore, keyOf, mixed, END_RE };
 })();
 
 
@@ -7108,16 +7125,24 @@ const Dict = (() => {
     if (k === "يف") return w.replace("يف", "في");
     if (/هلل/.test(w)) return w.replace("هلل", "لله");
     if (k === "ال") return "لا";
-    const idx = []; const re = /[اأإآ]ل/g; let m; while ((m = re.exec(w))) idx.push(m.index);
-    if (!idx.length) return w;
+    if (/^[وف]يف$/.test(k)) return w.replace("يف", "في");
+    const sw = (v, i) => v.slice(0, i) + v[i + 1] + v[i] + v.slice(i + 2);
+    const at = (v, re) => { const r = []; let m; re.lastIndex = 0; while ((m = re.exec(v))) { r.push(m.index); re.lastIndex = m.index + 1; } return r; };
     const z0 = z(k) || (wordish(k) ? 1.5 : 0);
     let best = w, bz = z0 ? z0 + 1 : 0;
     const tryV = v => { const kv = Core.keyOf(v), zz = z(kv) || (wordish(kv) ? 1.5 : 0); if (zz > bz) { bz = zz; best = v; } };
-    for (const i of idx) tryV(w.slice(0, i) + "ل" + w[i] + w.slice(i + 2));
-    if (idx.length >= 2) for (let a = 0; a < idx.length; a++) for (let b = a + 1; b < idx.length; b++) {
-      let v = w.split(""); [v[idx[a]], v[idx[a] + 1]] = ["ل", w[idx[a]]]; [v[idx[b]], v[idx[b] + 1]] = ["ل", w[idx[b]]]; tryV(v.join(""));
-    }
-    return best;
+    // «لا» تُقلب «ال»
+    const idx = at(w, /[اأإآ]ل/g);
+    for (const i of idx) tryV(sw(w, i));
+    for (let a = 0; a < idx.length; a++) for (let b = a + 1; b < idx.length; b++) tryV(sw(sw(w, idx[a]), idx[b]));
+    if (best !== w || z(k) || k.length < 4) return best;
+    // كلمة مجهولة: «لح» تُقلب «حل» و«لم» «مل»، و«ين» «ني» و«يم» «مي» و«في» «يف»؛ مرة أو مرتين، ولا يُقبل إلا لفظ في المعجم
+    const RE = /[ء-كم-ي]ل|[نم]ي$|يف/g, c1 = at(w, RE).map(i => sw(w, i));
+    let gb = w, gz = 0;
+    const tryG = v => { const zz = z(Core.keyOf(v)); if (zz >= 2 && zz > gz) { gz = zz; gb = v; } };
+    for (const v of c1) tryG(v);
+    if (c1.length <= 8) for (const v of c1) for (const i of at(v, RE)) { const v2 = sw(v, i); if (v2 !== w) tryG(v2); }
+    return gb;
   }
   const TWO_DP = new Set([...TWO, "حق", "رب", "حد", "شر", "سر", "بر", "ضد", "عز", "جل", "ظل", "مد", "له", "به", "لك", "بك", "لي", "بي", "ذا"]);
   // قيمة القطعة في التقسيم: الكلمة المعروفة بنفسها أولى من المعروفة بعد نزع سابقة أو لاحقة، وأبعدُها ما نُزع منه الاثنان
@@ -7178,7 +7203,17 @@ const Dict = (() => {
   // يصلح سطرًا من نص PDF مضمَّن؛ يعيد النص والكلمات التي فُصلت
   function fixTextLine(t, lig, glue, pieces) {
     if (glue) t = t.replace(/([،؛:!؟])(?=[\u0621-\u064A«﴿(])/g, "$1 ").replace(/(?<=[\u0621-\u064A\u064B-\u0652])\.(?=[\u0621-\u064A])/g, ". ");
-    return t.split(" ").map(tok => {
+    // كلمة قُطعت قطعتين لا معنى لأيٍّ منهما: «واملعنو ية» ← «والمعنوية»
+    const toks = t.split(" ");
+    for (let i = 0; i + 1 < toks.length; i++) {
+      const A = toks[i], B = toks[i + 1];
+      if (!/^[\u0621-\u064A\u064B-\u0652]+$/.test(A) || !/^[\u0621-\u064A\u064B-\u0652]+[^\u0621-\u064A]*$/.test(B)) continue;
+      const ka = Core.keyOf(A), kb = Core.keyOf(B);
+      if (ka.length < 2 || wordish(ka) || (kb.length > 2 && wordish(kb)) || TWO.has(kb)) continue;
+      const j = lig ? fixLig(A + B) : A + B;
+      if (z(Core.keyOf(j.replace(/[^\u0621-\u064A\u064B-\u0652]+$/, ""))) > 0) { toks.splice(i, 2, A + B); }
+    }
+    return toks.map(tok => {
       const runs = tok.split(/([^\u0621-\u064A\u064B-\u0652\u0670\u0640]+)/);
       return runs.map(r => {
         if (!r || !/[\u0621-\u064A]/.test(r)) return r;
@@ -7199,7 +7234,8 @@ const Dict = (() => {
   // علامات الصفحة: هل فيها حروف مركّبة مقلوبة؟ وهل فيها التصاق كثير؟
   function pageSignature(text) {
     const toks = text.split(/\s+/).map(x => x.replace(/^[^\u0621-\u064A]+|[^\u0621-\u064A\u064B-\u0652]+$/g, "")).filter(Boolean);
-    const lig = toks.filter(x => /^(يف|اهلل|هلل|[وفب]اهلل)$/.test(x) || /^[وبفكل]?ا[اأإآ]ل/.test(x)).length >= 2;
+    const swapL = x => { const k = Core.keyOf(x), m = k.match(/^([وبفك]?ا)([ء-كم-ي])ل/); return m && !wordish(k) && wordish(m[1] + "ل" + m[2] + k.slice(m[0].length)); };
+    const lig = toks.filter(x => /^(يف|اهلل|هلل|[وفب]اهلل)$/.test(x) || /^[وبفكل]?ا[اأإآ]ل/.test(x) || swapL(x)).length >= 2;
     const longUnknown = toks.filter(x => { const k = Core.keyOf(x); return k.length >= 9 && !wordish(k); }).length;
     return { lig, glue: longUnknown >= 3 || (toks.length > 20 && longUnknown / toks.length > 0.02) };
   }
@@ -7210,7 +7246,7 @@ const Dict = (() => {
 /* ============ تصحيح الآيات القرآنية من نص المصحف (الرسم الإملائي المشكول) ============ */
 const Quran = (() => {
   const NAMES = ["الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "ابراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبإ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الانسان", "المرسلات", "النبإ", "النازعات", "عبس", "التكوير", "الإنفطار", "المطففين", "الإنشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس"];
-  let W = null, IDX = null, UNI = null, CNT = null;
+  let W = null, IDX = null, UNI = null, CNT = null, RIDX = null;
   const fk = s => s.replace(/[ً-ْٰـ]/g, "").replace(/[^ء-ي]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي");
   function load() {
     if (W) return true;
@@ -7223,6 +7259,7 @@ const Quran = (() => {
     }
     el.textContent = "";
     for (let i = 0; i + 1 < W.length; i++) { const g = W[i].k + " " + W[i + 1].k; let a = IDX.get(g); if (!a) IDX.set(g, a = []); if (a.length < 600) a.push(i); }
+    RIDX = new Map(); W.forEach((w, i) => { if (!RIDX.has(w.ref)) RIDX.set(w.ref, i); });
     const cnt = CNT = new Map(); for (const w of W) cnt.set(w.k, (cnt.get(w.k) || 0) + 1);
     UNI = new Map(); W.forEach((w, i) => { if (w.k.length >= 4 && cnt.get(w.k) <= 25) { let a = UNI.get(w.k); if (!a) UNI.set(w.k, a = []); a.push(i); } });
     return true;
@@ -7333,16 +7370,53 @@ const Quran = (() => {
     }
     return head + out.map(x => x.text).join(" ");
   }
+  // الاقتباس المتبوع بعزوه ﴿…﴾ [السورة: رقم]: يُقارن بتلك الآية وحدها، فيُعرف ولو كثرت أخطاؤه
+  const digits = x => +String(x).replace(/[٠-٩]/g, d => "٠١٢٣٤٥٦٧٨٩".indexOf(d)).replace(/[۰-۹]/g, d => "۰۱۲۳۴۵۶۷۸۹".indexOf(d));
+  function surahOf(name) {
+    const k = fk(name.replace(/^\s*سورة\s*/, "")); if (k.length < 2) return 0;
+    let best = 0, bs = 0;
+    NAMES.forEach((n, i) => { const nk = fk(n); const v = Math.max(sim(k, nk), sim(k.replace(/^ال/, ""), nk.replace(/^ال/, ""))); if (v > bs) { bs = v; best = i + 1; } });
+    return bs >= 0.7 ? best : 0;
+  }
+  function refFix(text, fixes) {
+    return text.replace(/﴿([^﴾]{1,1500})﴾(\s*)\[([^\]:\n]{2,25}?)\s*[:：]\s*([\d٠-٩۰-۹]{1,3})(?:\s*[-–—،,]\s*([\d٠-٩۰-۹]{1,3}))?\s*\]/g, (all, body, sp, name, a1, a2) => {
+      const su = surahOf(name); if (!su) return all;
+      const from = digits(a1), to = a2 ? digits(a2) : from;
+      if (!(to >= from && to - from < 10)) return all;
+      const V = [];
+      for (let a = from; a <= to; a++) { let i = RIDX.get(su + ":" + a); if (i == null) return all; while (i < W.length && W[i].ref === su + ":" + a) V.push(i++); }
+      const C = body.replace(/\n/g, " ").split(/\s+/).map(fk).filter(x => x.length);
+      const n = C.length, m = V.length; if (!n || !m) return all;
+      // محاذاة محلية: الاقتباس كله على جزء متصل من الآية
+      const G = -0.6, S = Array.from({ length: n + 1 }, () => new Float64Array(m + 1)), B = Array.from({ length: n + 1 }, () => new Int8Array(m + 1));
+      for (let i = 1; i <= n; i++) S[i][0] = S[i - 1][0] + G;
+      for (let i = 1; i <= n; i++) for (let j = 1; j <= m; j++) {
+        const d = S[i - 1][j - 1] + 2 * sim(C[i - 1], W[V[j - 1]].k) - 1, u = S[i - 1][j] + G, l = S[i][j - 1] + G;
+        if (d >= u && d >= l) { S[i][j] = d; B[i][j] = 1; } else if (u >= l) { S[i][j] = u; B[i][j] = 2; } else { S[i][j] = l; B[i][j] = 3; }
+      }
+      let je = 0; for (let j = 1; j <= m; j++) if (S[n][j] > S[n][je]) je = j;
+      let i = n, j = je, good = 0;
+      while (i > 0 && j > 0) { const b = B[i][j]; if (b === 1) { if (sim(C[i - 1], W[V[j - 1]].k) >= 0.6) good++; i--; j--; } else if (b === 2) i--; else j--; }
+      const js = j;
+      if (je <= js || good < Math.max(1, Math.ceil(n * 0.4))) return all;
+      const ws = V.slice(js, je).map(q => W[q].v);
+      if (fk(ws[0]).length === C[0].length + 1 && /^[وف]/.test(fk(ws[0])) && fk(ws[0]).endsWith(C[0])) ws[0] = ws[0].replace(/^[وف][\u064B-\u0652]*/, "");
+      fixes.push({ ref: su + ":" + digits(a1) + (to > from ? "–" + to : ""), words: ws });
+      return "﴿" + ws.join(" ") + "﴾" + sp + "[" + name.trim() + ": " + a1 + (a2 ? "-" + a2 : "") + "]";
+    });
+  }
   // يصحّح الآيات في نص الصفحة، ويعيد النص ومواضع التصحيح
   function fix(text) {
     if (!load()) return { text, fixes: [] };
     const fixes = [];
+    text = refFix(text, fixes);
     let inF = false;
     const out = text.split("\n").map(line => {
       if (/^\s*_{5,}\s*$/.test(line)) { inF = true; return line; }
       return fixLine(line, fixes);
     }).join("\n");
-    return { text: out, fixes };
+    const seen = new Set();
+    return { text: out, fixes: fixes.filter(f => { const k = f.words.join(" "); if (seen.has(k)) return false; seen.add(k); return true; }) };
   }
   const refName = r => { const [s, a] = r.split(":"); return `سورة ${NAMES[+s - 1]}، آية ${toAr(a)}`; };
   return { fix, load, refName, ready: () => !!document.getElementById("quranText") || !!W };
@@ -7518,7 +7592,11 @@ async function ocrLines(page, lines, o, slot) {
       const rect = { left, top, width: Math.min(img.width - left, Math.abs(bx - ax) + 48), height: Math.min(img.height - top, Math.abs(by - ay) + 24) };
       const { data } = await worker.recognize(img, { rectangle: rect });
       const t = Core.ocrClean(Core.norm((data.text || "").replace(/\s*\n\s*/g, " ")));
-      if (t && /[\u0621-\u064A]{2}/.test(t)) { l.t = t; l.ocrFix = true; }
+      if (t && /[\u0621-\u064A]{2}/.test(t)) {
+        const a = l.t.indexOf(Core.QP), b = l.t.lastIndexOf(Core.QP);
+        l.t = a < 0 ? t : (l.t.slice(0, a) + t + l.t.slice(b + 1)).replace(/ {2,}/g, " ").trim();
+        l.ocrFix = true;
+      }
     }
   } finally { await worker.setParameters({ tessedit_pageseg_mode: "3" }); }
 }
@@ -7527,7 +7605,7 @@ async function extractOne(p, o, slot, forceOcr) {
   let res = null, source = "text", garbled = false;
   p.err = null;
   if (!forceOcr && o.mode !== "ocr") {
-    const tc = await page.getTextContent();
+    const tc = await page.getTextContent({ disableNormalization: true });
     const raw = tc.items.map(i => i.str).join("");
     const ctrl = (raw.match(/[\u0000-\u0008\u000B-\u001F]/g) || []).length;
     const r = Core.linesFromItems(tc.items, o.dir);
@@ -7539,12 +7617,12 @@ async function extractOne(p, o, slot, forceOcr) {
       if (Dict.ready() && (o.split || true)) {
         const sig = Dict.pageSignature(r.lines.map(l => l.t).join(" "));
         p.lig = sig.lig; p.glue = sig.glue && o.split;
-        if (p.lig || p.glue) { const pieces = new Set(); for (const l of r.lines) if (!l.qcf) l.t = Dict.fixTextLine(l.t, p.lig, p.glue, pieces); p.splitTok = [...pieces]; }
+        if (p.lig || p.glue) { const pieces = new Set(); for (const l of r.lines) l.t = Dict.fixTextLine(l.t, p.lig, p.glue, pieces); p.splitTok = [...pieces]; }
       }
       const q = r.lines.filter(l => l.qcf);
       if (q.length) {
         if (o.mode !== "text") { try { await ocrLines(page, q, o, slot); } catch (e) { console.error(e); } }
-        for (const l of q) if (!l.ocrFix) l.t = l.t.replace(/[\u0671\u067B\u067E\u0680\u067A\u067F\u0679\u06A4\u06A6\u0684\u0683\u0686\u0687\u068D\u068C\u068E\u0688\u0698\u0691\u06A9\u06AF\u06B3\u06B1\u06BA\u06BB\u06C0\u06C1\u06BE\u06D2\u06D3\u06AD\u06C7\u06C6\u06C8\u06CB\u06C5\u06C9\u06D0]+/g, "…");
+        for (const l of q) if (!l.ocrFix) l.t = l.t.split(Core.QP).join("…");
         if (q.some(l => !l.ocrFix)) garbled = "quran";
       }
       res = { lines: r.lines, words: [], conf: null }; source = r.lines.length ? "text" : "empty";
