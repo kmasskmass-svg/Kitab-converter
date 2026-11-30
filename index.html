@@ -4,6 +4,25 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>محوِّل الكتب إلى وورد</title>
+<!-- صورة المشاركة في واتساب وغيره: غيّر SITE_URL إلى رابط موقعك على GitHub Pages -->
+<meta name="description" content="حوّل كتب PDF العربية، النصية والمصوّرة، إلى وورد مع تصحيح الآيات من نص المصحف وتجهيزها للمكتبة الشاملة. إعداد: كليب بن أحمد الزهراني">
+<meta name="author" content="كليب بن أحمد الزهراني">
+<meta property="og:type" content="website">
+<meta property="og:locale" content="ar_AR">
+<meta property="og:site_name" content="محوِّل الكتب إلى وورد">
+<meta property="og:title" content="محوِّل الكتب إلى وورد">
+<meta property="og:description" content="حوّل كتب PDF العربية، النصية والمصوّرة، إلى وورد مع تصحيح الآيات من نص المصحف. إعداد: كليب بن أحمد الزهراني">
+<meta property="og:url" content="https://SITE_URL/">
+<meta property="og:image" content="https://SITE_URL/og-image.jpg">
+<meta property="og:image:secure_url" content="https://SITE_URL/og-image.jpg">
+<meta property="og:image:type" content="image/jpeg">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
+<meta property="og:image:alt" content="محوِّل الكتب إلى وورد — إعداد: كليب بن أحمد الزهراني">
+<meta name="twitter:card" content="summary_large_image">
+<meta name="twitter:image" content="https://SITE_URL/og-image.jpg">
+<meta name="theme-color" content="#0B4F45">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%230B4F45'/%3E%3Crect x='14' y='12' width='26' height='34' rx='4' fill='%23fff'/%3E%3Crect x='24' y='20' width='26' height='34' rx='4' fill='%23E3B35A'/%3E%3Cpath d='M30 30h14M30 36h14M30 42h9' stroke='%230B4F45' stroke-width='3' stroke-linecap='round'/%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Amiri:wght@400;700&family=IBM+Plex+Sans+Arabic:wght@400;500;600&display=swap">
 <style>
@@ -6840,7 +6859,7 @@ const Core = (() => {
       if (!SEP_LINE.test(t) && !/^[\s0-9٠-٩۰-۹()\[\]﴾﴿\-–]+$/.test(t) && toks.every(x => (x.match(/\p{L}/gu) || []).length <= 1)) continue;
       if (letters === 0 && !SEP_LINE.test(t) && !/[0-9٠-٩۰-۹]/.test(t)) continue;
       words.push(...lw);
-      lines.push({ t, size: ln.bbox.y1 - ln.bbox.y0, w: ln.bbox.x1 - ln.bbox.x0, r: ln.bbox.x1, ocr: true, sep: SEP_LINE.test(t) });
+      lines.push({ t, size: ln.bbox.y1 - ln.bbox.y0, w: ln.bbox.x1 - ln.bbox.x0, r: ln.bbox.x1, ocr: true, sep: SEP_LINE.test(t), c: Math.round(lw.reduce((a, w) => a + w.c, 0) / lw.length) });
     }
     let sw = 0, sc = 0;
     for (const w of words) { const n = (w.t.match(/\p{L}/gu) || []).length; if (n) { sw += n; sc += n * w.c; } }
@@ -7172,7 +7191,7 @@ const Dict = (() => {
 /* ============ تصحيح الآيات القرآنية من نص المصحف (الرسم الإملائي المشكول) ============ */
 const Quran = (() => {
   const NAMES = ["الفاتحة", "البقرة", "آل عمران", "النساء", "المائدة", "الأنعام", "الأعراف", "الأنفال", "التوبة", "يونس", "هود", "يوسف", "الرعد", "ابراهيم", "الحجر", "النحل", "الإسراء", "الكهف", "مريم", "طه", "الأنبياء", "الحج", "المؤمنون", "النور", "الفرقان", "الشعراء", "النمل", "القصص", "العنكبوت", "الروم", "لقمان", "السجدة", "الأحزاب", "سبإ", "فاطر", "يس", "الصافات", "ص", "الزمر", "غافر", "فصلت", "الشورى", "الزخرف", "الدخان", "الجاثية", "الأحقاف", "محمد", "الفتح", "الحجرات", "ق", "الذاريات", "الطور", "النجم", "القمر", "الرحمن", "الواقعة", "الحديد", "المجادلة", "الحشر", "الممتحنة", "الصف", "الجمعة", "المنافقون", "التغابن", "الطلاق", "التحريم", "الملك", "القلم", "الحاقة", "المعارج", "نوح", "الجن", "المزمل", "المدثر", "القيامة", "الانسان", "المرسلات", "النبإ", "النازعات", "عبس", "التكوير", "الإنفطار", "المطففين", "الإنشقاق", "البروج", "الطارق", "الأعلى", "الغاشية", "الفجر", "البلد", "الشمس", "الليل", "الضحى", "الشرح", "التين", "العلق", "القدر", "البينة", "الزلزلة", "العاديات", "القارعة", "التكاثر", "العصر", "الهمزة", "الفيل", "قريش", "الماعون", "الكوثر", "الكافرون", "النصر", "المسد", "الإخلاص", "الفلق", "الناس"];
-  let W = null, IDX = null;
+  let W = null, IDX = null, UNI = null, CNT = null;
   const fk = s => s.replace(/[ً-ْٰـ]/g, "").replace(/[^ء-ي]/g, "").replace(/[أإآٱ]/g, "ا").replace(/ة/g, "ه").replace(/ى/g, "ي").replace(/ؤ/g, "و").replace(/ئ/g, "ي");
   function load() {
     if (W) return true;
@@ -7185,6 +7204,8 @@ const Quran = (() => {
     }
     el.textContent = "";
     for (let i = 0; i + 1 < W.length; i++) { const g = W[i].k + " " + W[i + 1].k; let a = IDX.get(g); if (!a) IDX.set(g, a = []); if (a.length < 600) a.push(i); }
+    const cnt = CNT = new Map(); for (const w of W) cnt.set(w.k, (cnt.get(w.k) || 0) + 1);
+    UNI = new Map(); W.forEach((w, i) => { if (w.k.length >= 4 && cnt.get(w.k) <= 25) { let a = UNI.get(w.k); if (!a) UNI.set(w.k, a = []); a.push(i); } });
     return true;
   }
   function lev(a, b) {
@@ -7222,6 +7243,7 @@ const Quran = (() => {
         if (dir > 0 ? J.test(trail(last.t)) : J.test(lead(last.t))) break;
         continue;
       }
+      if (o2 && o2.k && q2 && sim(o2.k, q2.k) >= 0.75 && !(dir > 0 ? J.test(trail(o.t)) : J.test(lead(o.t)))) { out.push({ o: [oi], q: [qi], s: 0.3 }); minSim = Math.min(minSim, 0.3); fair++; oi += dir; qi += dir; if (++miss > 1) break; continue; }
       if (o2 && o2.k && o.k.length <= 3 && sim(o2.k, q.k) >= 0.75) { out.push({ o: [oi], q: [], skip: "o" }); oskip++; oi += dir; if (++miss > 1) break; continue; }
       if (q2 && sim(o.k, q2.k) >= 0.8) { out.push({ o: [], q: [qi] }); qskip++; minSim = Math.min(minSim, 0.5); qi += dir; if (++miss > 1) break; continue; }
       break;
@@ -7238,7 +7260,8 @@ const Quran = (() => {
       let best = null, alt = null;
       if (T[i].k) {
         let j = i + 1; while (j < T.length && !T[j].k) j++;
-        const cand = j < T.length ? (IDX.get(T[i].k + " " + T[j].k) || []) : [];
+        let cand = j < T.length ? (IDX.get(T[i].k + " " + T[j].k) || []) : [];
+        if (!cand.length && UNI.has(T[i].k)) cand = UNI.get(T[i].k);
         for (const qi of cand) {
           const f = walk(T, i, qi, 1), b = walk(T, i - 1, qi - 1, -1);
           if (b.out.some(x => x.o.some(n => n < qEnd))) continue;
@@ -7260,8 +7283,10 @@ const Quran = (() => {
         const closeB = J.test(R) || (z + 1 < T.length && J.test(T[z + 1].k ? lead(T[z + 1].t) : T[z + 1].t));
         const avg = (best.good + best.fair * 0.7) / Math.max(1, best.good + best.fair);
         const ambiguous = alt && alt.sc >= best.sc - 0.01 && alt.words !== best.words;
-        const longOk = best.nq >= 6 && avg >= 0.8 && best.sc >= best.nq * 0.6;
-        const shortOk = openB && closeB && best.qskip === 0 && (best.minSim >= 0.75 || (best.nq >= 3 && best.minSim >= 0.6)) && !ambiguous;
+        const longOk = best.nq >= 6 && best.good >= 4 && best.qskip <= 2 && (avg >= 0.8 ? best.sc >= best.nq * 0.6 : best.sc >= best.nq * 0.5 && best.good >= best.nq * 0.5);
+        // الاقتباس القصير لا يُقبل إلا إذا كان فيه لفظ قرآني مميَّز، لا عبارة شائعة مثل «ثم قال»
+        const distinct = best.nq >= 4 || best.all.some(x => x.q.some(q => CNT.get(W[q].k) <= 40 && W[q].k.length >= 4));
+        const shortOk = openB && closeB && distinct && best.qskip === 0 && (best.minSim >= 0.75 || (best.nq >= 3 && best.minSim >= 0.6)) && !ambiguous;
         const ok = (longOk || shortOk) && (dens >= 0.15 || openB || closeB || !exact);
         if (ok) {
           const preClean = L.replace(new RegExp(J.source, "g"), "").replace(/[ً-ْ]/g, "");
@@ -7513,8 +7538,24 @@ function prepWords(p) {
   });
 }
 
+// سطر ضجيج من الزخارف والإطارات: أغلب كلماته ليست كلمات عربية معروفة وثقته منخفضة
+function isNoiseLine(l) {
+  if (!l.ocr || !Dict.ready() || l.sep) return false;
+  const keys = l.t.split(" ").map(Core.keyOf).filter(Boolean);
+  if (keys.length < 3) return false;
+  const marks = (l.t.match(/[ً-ْ]/g) || []).length, letters = (l.t.match(/[ء-ي]/g) || []).length;
+  const dens = marks / Math.max(1, letters);
+  if (dens >= 0.25 || (dens >= 0.12 && !(l.c < 35))) return false;  // نص مشكول (آيات غالبًا): يبقى ليُصحَّح
+  const avgLen = keys.reduce((a, k) => a + k.length, 0) / keys.length;
+  const ok = keys.filter(k => k.length >= 3 && Dict.wordish(k)).length / keys.length;
+  if (keys.some(k => k.length >= 4 && (Dict.z(k) >= 4 || /قوله|تعال/.test(k)))) return false;  // فيه كلمة شائعة مقروءة: سطر حقيقي ضعيف القراءة
+  if (avgLen < 2.8 && ok < 0.4) return true;                       // شظايا حروف من الزخارف والإطارات
+  if (l.c != null && l.c < 32 && dens < 0.05) return true;          // ثقة ضئيلة بلا تشكيل ولا كلمة شائعة
+  return l.c != null ? (ok < 0.4 && l.c < 45) : ok < 0.15;
+}
 function finalText(p, o, keys) {
-  let t = Core.compose(p.lines, o, keys);
+  const lines = p.source === "ocr" ? p.lines.filter(l => !isNoiseLine(l)) : p.lines;
+  let t = Core.compose(lines, o, keys);
   p.qfix = [];
   if (o.quran && Quran.ready()) { const r = Quran.fix(t); t = r.text; p.qfix = r.fixes; }
   return t;
