@@ -432,7 +432,7 @@ code,kbd{font-family:ui-monospace,Consolas,monospace;background:var(--sunk);padd
     </main>
   </div>
   <footer class="foot">
-    <span>محوِّل الكتب إلى وورد — إعداد: <b>كليب بن أحمد الزهراني</b></span>
+    <span>محوِّل الكتب إلى وورد — إعداد: <b>كليب بن أحمد الزهراني</b> · الإصدار <span id="ver">2026.11.30-2</span></span>
     <span>نص المصحف ومعجم الألفاظ مرخّصان بـ CC BY-SA 4.0 (تفاصيل المصادر في ملف README)</span>
   </footer>
 </div>
@@ -7437,17 +7437,27 @@ async function getWorker(slot, lang) {
   if (state.wLang !== lang) { for (const w of state.workers) if (w) await (await w).terminate(); state.workers = []; state.wLang = lang; }
   if (!state.workers[slot]) {
     state.workers[slot] = (async () => {
-      const w = await Tesseract.createWorker(lang, 1, Object.assign({}, window.TESS_CFG || {}));
+      let w;
+      try { w = await Tesseract.createWorker(lang, 1, Object.assign({}, window.TESS_CFG || {})); }
+      catch (e) {
+        // شبكة jsDelivr محجوبة أو بطيئة: نجرّب unpkg
+        console.warn("jsDelivr failed, trying unpkg", e);
+        w = await Tesseract.createWorker(lang, 1, { workerPath: "https://unpkg.com/tesseract.js@5.1.1/dist/worker.min.js", corePath: "https://unpkg.com/tesseract.js-core@5.1.1/",
+          langPath: lang === "ara" ? "https://unpkg.com/@tesseract.js-data/ara@1.0.0/4.0.0_best_int" : undefined });
+      }
       await w.setParameters({ preserve_interword_spaces: "1" });
       return w;
     })();
   }
   return state.workers[slot];
 }
+// الجوالات (خاصة آيفون) ترفض رسم لوحة أكبر من نحو ١٦ مليون نقطة، فتخرج الصفحة فارغة دون رسالة خطأ
+const IS_MOBILE = /Android|iPhone|iPad|iPod|Mobile/i.test(navigator.userAgent) || (navigator.maxTouchPoints > 1 && /Macintosh/.test(navigator.userAgent));
+const MAX_AREA = IS_MOBILE ? 12e6 : 24e6;
 async function renderCanvas(page, { width, dpi }) {
   const v1 = page.getViewport({ scale: 1 });
   let scale = dpi ? dpi / 72 : width / v1.width;
-  scale = Math.min(scale, 4600 / v1.width, 6000 / v1.height);
+  scale = Math.min(scale, 4600 / v1.width, 6000 / v1.height, Math.sqrt(MAX_AREA / (v1.width * v1.height)));
   const vp = page.getViewport({ scale });
   const c = document.createElement("canvas");
   c.width = Math.floor(vp.width); c.height = Math.floor(vp.height);
@@ -7581,7 +7591,8 @@ async function run(resume) {
   $("#run").disabled = true; $("#resume").hidden = true; $("#stop").hidden = false; $("#stopHere").disabled = false;
   showReviewer(); buildMap(); if (!resume) showPage(0);
   const total = queue.length; let done = 0, ocrN = 0; const t0 = performance.now();
-  const K = o.mode === "text" ? 1 : Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1));
+  const lowMem = IS_MOBILE || (navigator.deviceMemory && navigator.deviceMemory <= 4);
+  const K = o.mode === "text" || lowMem ? 1 : Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1));
   let qi = 0; const active = new Set();
   const tick = () => {
     const el = (performance.now() - t0) / 1000, eta = done ? el / done * (total - done) : 0;
@@ -7611,6 +7622,8 @@ async function run(resume) {
   const left = state.pages.filter(p => !p.done && !p.excluded).length;
   let msg;
   const nq = state.pages.reduce((n, p) => n + ((p.qfix || []).length), 0);
+  const emp = state.pages.filter(p => p.done && p.source === "empty").length, dn = state.pages.filter(p => p.done).length;
+  if (dn >= 3 && emp / dn > 0.5) { setStatus(`خرجت ${toAr(emp)} صفحة فارغة من ${toAr(dn)}. جرّب على حاسوب بمتصفح كروم أو إيدج، أو اختر «سريع» في إتقان التعرّف الضوئي.`, 1); updateResume(); updateStats(); enableExport(); return; }
   if (!left) msg = "اكتمل التحويل." + (nq ? ` صُحّحت ${toAr(nq)} آية من نص المصحف.` : "") + " راجع الصفحات المعلَّمة بالأصفر ثم صدّر الملف.";
   else if (state.cancel) msg = `أُوقف التحويل. بقيت ${toAr(left)} صفحة؛ راجع ما أُنجز ثم «أكمل التحويل».`;
   else msg = `توقّف عند الصفحة ${toAr(state.stoppedAt)} كما طلبت. بقيت ${toAr(left)} صفحة؛ غيّر صفحة التوقّف أو امسحها ثم «أكمل التحويل».`;
