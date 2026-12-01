@@ -6,7 +6,7 @@
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
-<meta name="app-version" content="2026.12.01-1">
+<meta name="app-version" content="2026.12.01-3">
 <script>
 // يتحقق عند كل دخول من آخر إصدار منشور (version.json)؛ إن كان الجهاز يعرض نسخة قديمة محفوظة أعاد تحميل الصفحة من الخادم
 (function () {
@@ -104,7 +104,7 @@ h2{font:600 1rem/1.4 var(--ui);margin:0;display:flex;align-items:center;gap:8px}
 h2 .n{display:inline-grid;place-items:center;width:24px;height:24px;border-radius:50%;background:var(--accent);color:var(--accent-ink);font-size:.8rem;flex:none}
 h3.sub{font:600 .92rem var(--ui);margin:4px 0 0;color:var(--ink)}
 label{display:flex;flex-direction:column;gap:4px;font-size:.86rem;color:var(--muted)}
-input[type=text],input[type=number],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0;width:100%}
+input[type=text],input[type=number],input[type=password],select{font:inherit;font-size:.92rem;color:var(--ink);background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:7px 10px;min-width:0;width:100%}
 input[type=range]{accent-color:var(--accent);width:100%}
 .row{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .row3{display:grid;grid-template-columns:1fr 1fr 1fr;gap:8px}
@@ -130,6 +130,17 @@ details .body{display:flex;flex-direction:column;gap:10px;margin-top:10px}
 .status{font-size:.88rem;color:var(--muted);font-variant-numeric:tabular-nums;min-height:1.4em}
 .note{font-size:.84rem;color:var(--muted);background:var(--sunk);border-radius:8px;padding:10px 12px;line-height:1.6}
 .note strong{color:var(--ink)}
+.opthelp{margin-top:-4px;padding-inline-start:10px;border-inline-start:3px solid var(--c2);line-height:1.6}
+.guide{border:1px solid var(--line);border-top:1px solid var(--line);border-radius:var(--r);padding:8px 12px;background:var(--c1s)}
+.guide summary{color:var(--c1);font-weight:600}
+.guide p{margin:0;font-size:.86rem;line-height:1.7}
+.guide b{color:var(--ink)}
+.aibox{display:grid;gap:10px;margin:4px 0 6px;padding:12px;border:1px dashed var(--c2);border-radius:var(--r);background:var(--c2s)}
+.aibox .note{background:var(--surface)}
+.airow{display:flex;gap:10px;align-items:center;flex-wrap:wrap}
+.airow a{color:var(--c2);font-size:.88rem}
+#aiState.ok{color:var(--ok)} #aiState.bad{color:var(--bad)}
+.chip.ai{background:var(--c2s);color:var(--c2)}
 .stopbox{display:grid;grid-template-columns:1fr auto;gap:8px;align-items:end}
 .tabs{display:flex;gap:4px;background:var(--sunk);padding:4px;border-radius:9px}
 .tabs button{flex:1;border:0;background:transparent;padding:7px 8px}
@@ -198,7 +209,7 @@ code,kbd{font-family:ui-monospace,Consolas,monospace;background:var(--sunk);padd
       <p>يحوّل كتاب PDF، نصيًّا كان أو مصوَّرًا، إلى ملف وورد بعناوينه وحواشيه، ويجهّزه عند الحاجة للمكتبة الشاملة. وفي الصفحات المصوّرة يميّز الكلمات التي يشكّ في قراءتها، ويصحّح الآيات من نص المصحف.</p>
       <div class="credit">إعداد: <b>كليب بن أحمد الزهراني</b></div>
     </div>
-    <span class="privacy">يعمل داخل متصفحك، ولا يُرفع الكتاب إلى أي خادم</span>
+    <span class="privacy">يعمل داخل متصفحك، ولا يُرفع الكتاب إلى أي خادم إلا إذا اخترت الذكاء الاصطناعي</span>
   </header>
 
   <div class="grid">
@@ -218,13 +229,49 @@ code,kbd{font-family:ui-monospace,Consolas,monospace;background:var(--sunk);padd
 
       <section class="card step s2">
         <h2><span class="n">٢</span> القراءة</h2>
+        <details class="guide">
+          <summary>ماذا أختار؟ دليل سريع لخيارات القراءة</summary>
+          <div class="body">
+            <p><b>كتاب مكتوب على الحاسوب</b> (تستطيع تظليل كلماته ونسخها في قارئ PDF): اترك «تلقائي». يُؤخذ نصه كما هو في ثوانٍ وبلا أخطاء قراءة.</p>
+            <p><b>كتاب مصوَّر</b> (صور صفحات ممسوحة بالماسح أو الجوال): «تلقائي» أيضًا، و«إتقان التعرّف الضوئي: متقن». وإن كانت الصور باهتة أو مظلَّلة فاختر «تبييض قوي».</p>
+            <p><b>خرج النص رموزًا لا معنى لها أو حروفًا مقلوبة</b> (كبعض ملفات وورد القديمة، أو الآيات بخط المصحف الخاص): اختر «التعرّف الضوئي لكل الصفحات»، أو «الذكاء الاصطناعي لكل الصفحات» إن كان عندك مفتاح.</p>
+            <p><b>تريد أعلى دقة بأقل مراجعة</b>: «الذكاء الاصطناعي». يحتاج مفتاحًا من Gemini (مجاني بحدود) أو Claude (مدفوع)، وتُرسل فيه صور الصفحات إلى الخدمة.</p>
+            <p><b>كتاب كبير</b>: جرّب أولًا عشر صفحات بخانتَي «من صفحة» و«إلى صفحة»، فإن رضيت النتيجة حوّل الباقي. ويمكنك التوقّف عند أي صفحة ثم الإكمال.</p>
+          </div>
+        </details>
         <label>طريقة الاستخراج
           <select id="mode">
             <option value="auto" selected>تلقائي: النص المضمَّن، والتعرّف الضوئي للصفحات المصوَّرة</option>
             <option value="text">النص المضمَّن فقط (أسرع)</option>
             <option value="ocr">التعرّف الضوئي لكل الصفحات</option>
+            <option value="aiauto">الذكاء الاصطناعي للصفحات المصوَّرة، والنص المضمَّن لغيرها</option>
+            <option value="ai">الذكاء الاصطناعي لكل الصفحات (الأدق)</option>
           </select>
         </label>
+        <span class="hint opthelp" id="help-mode"></span>
+        <div class="aibox" id="aiBox" hidden>
+          <div class="row">
+            <label>الخدمة
+              <select id="aiProv">
+                <option value="gemini">Gemini (قوقل، فيه حصة مجانية)</option>
+                <option value="claude">Claude (أنثروبيك، مدفوع)</option>
+              </select>
+            </label>
+            <label>النموذج
+              <select id="aiModel"></select>
+            </label>
+          </div>
+          <label>مفتاح الاستخدام
+            <input type="password" id="aiKey" autocomplete="off" spellcheck="false" dir="ltr" placeholder="الصق المفتاح هنا">
+          </label>
+          <div class="airow">
+            <button id="aiCheck" type="button">تحقّق من المفتاح</button>
+            <a id="aiGet" href="https://aistudio.google.com/apikey" target="_blank" rel="noopener">احصل على مفتاح ↗</a>
+          </div>
+          <label class="chk"><input type="checkbox" id="aiRemember" checked><span>احفظ المفتاح في هذا المتصفح<small>يبقى على جهازك فقط، ولا يُرسل إلا إلى الخدمة المختارة</small></span></label>
+          <span class="hint" id="aiState"></span>
+          <div class="note" id="aiNote"></div>
+        </div>
         <label>إتقان التعرّف الضوئي
           <select id="quality">
             <option value="fast">سريع: قراءة واحدة (نحو ١٠ ث للصفحة)</option>
@@ -232,6 +279,7 @@ code,kbd{font-family:ui-monospace,Consolas,monospace;background:var(--sunk);padd
             <option value="best">الأعلى دقة: دقة أعلى وقراءتان لكل صفحة (٤٠–٧٠ ث)</option>
           </select>
         </label>
+        <span class="hint opthelp" id="help-quality"></span>
         <div class="row">
           <label>تحسين الصورة
             <select id="enhance">
@@ -247,23 +295,26 @@ code,kbd{font-family:ui-monospace,Consolas,monospace;background:var(--sunk);padd
             </select>
           </label>
         </div>
+        <span class="hint opthelp" id="help-enhance"></span>
+        <span class="hint opthelp" id="help-lang"></span>
         <div class="row3">
           <label>من صفحة<input type="number" id="from" min="1" value="1"></label>
           <label>إلى صفحة<input type="number" id="to" min="1" value=""></label>
           <label title="رقم الصفحة المطبوع في الكتاب الذي يقابل «من صفحة»">رقمها المطبوع<input type="number" id="printed" value="1"></label>
         </div>
+        <span class="hint">«من صفحة» و«إلى صفحة» بترتيب ملف PDF (كما يعرضه القارئ)، واترك «إلى» فارغة لآخر الكتاب. و«رقمها المطبوع» هو الرقم المكتوب على تلك الصفحة في الكتاب نفسه؛ إذا كانت صفحة ١٢ في الملف مكتوبًا عليها ١ فاكتب ١٢ ثم ١، فتأخذ الصفحات أرقامها الصحيحة عند التصدير للشاملة.</span>
         <details>
           <summary>خيارات التنظيف</summary>
           <div class="body">
-            <label class="chk"><input type="checkbox" id="dropNums" checked><span>حذف أرقام الصفحات من رأس الصفحة وذيلها</span></label>
+            <label class="chk"><input type="checkbox" id="dropNums" checked><span>حذف أرقام الصفحات من رأس الصفحة وذيلها<small>حتى لا يظهر رقم الصفحة وسط الفقرات في ملف وورد</small></span></label>
             <label class="chk"><input type="checkbox" id="dropHeaders" checked><span>حذف الترويسة المتكررة<small>كاسم الكتاب أو الباب المكرَّر أعلى الصفحات</small></span></label>
-            <label class="chk"><input type="checkbox" id="merge" checked><span>دمج أسطر الفقرة الواحدة</span></label>
+            <label class="chk"><input type="checkbox" id="merge" checked><span>دمج أسطر الفقرة الواحدة<small>يصل الأسطر المكسورة فتصير الفقرة سطرًا متصلًا يلتفّ تلقائيًّا في وورد. أطفئه للشعر والمتون المنظومة التي يُراد بقاء أسطرها</small></span></label>
             <label class="chk"><input type="checkbox" id="hamesh" checked><span>فصل الحواشي عن المتن<small>يعتمد على صِغَر خطها أسفل الصفحة أو على الخط الفاصل</small></span></label>
-            <label class="chk"><input type="checkbox" id="headings" checked><span>تمييز العناوين من حجم خطها</span></label>
+            <label class="chk"><input type="checkbox" id="headings" checked><span>تمييز العناوين من حجم خطها<small>تصير عناوين حقيقية في وورد، فتظهر في جزء التنقّل ويُبنى منها الفهرس</small></span></label>
             <label class="chk"><input type="checkbox" id="quran" checked><span>تصحيح الآيات القرآنية من نص المصحف<small>يتعرّف على الآية المقتبسة ولو أُخطئ في بعض حروفها، فيضع مكانها نصّها المشكول بالرسم الإملائي بين ﴿ ﴾. تظهر الآيات المصحَّحة باللون الأخضر.</small></span></label>
             <label class="chk"><input type="checkbox" id="split" checked><span>فصل الكلمات الملتصقة في الصفحات المصوّرة<small>مثل «حفظةالقرآن» ← «حفظة القرآن»، بمعجم ألفاظ عربي يعمل داخل الأداة. تُعلَّم المفصولة بخط منقّط لتراجعها.</small></span></label>
             <label class="chk"><input type="checkbox" id="unk" checked><span>التنبيه على الكلمات غير الموجودة في المعجم<small>تُظلَّل مع الكلمات ضعيفة الثقة، مثل «بالملصحف»</small></span></label>
-            <label class="chk"><input type="checkbox" id="tatweel" checked><span>حذف التطويل (ـ) بين الحروف</span></label>
+            <label class="chk"><input type="checkbox" id="tatweel" checked><span>حذف التطويل (ـ) بين الحروف<small>«الحمـــد» ← «الحمد»، فيصحّ البحث عن الكلمة في وورد والشاملة</small></span></label>
             <label>اتجاه النص المضمَّن
               <select id="dir">
                 <option value="auto" selected>تلقائي</option>
@@ -271,6 +322,7 @@ code,kbd{font-family:ui-monospace,Consolas,monospace;background:var(--sunk);padd
                 <option value="visual">معكوس (أصلحه)</option>
               </select>
             </label>
+            <span class="hint">بعض ملفات PDF القديمة تحفظ الكلمات العربية مقلوبة («باتكلا» بدل «الكتاب»). «تلقائي» يكتشف ذلك ويصلحه، فلا تغيّره إلا إذا رأيت النص مقلوبًا في المعاينة.</span>
           </div>
         </details>
         <div class="btns">
@@ -408,6 +460,7 @@ code,kbd{font-family:ui-monospace,Consolas,monospace;background:var(--sunk);padd
           <span class="chip" id="srcChip"></span>
           <span class="spacer"></span>
           <button id="reocr" title="أعد قراءة هذه الصفحة بالتعرّف الضوئي بأعلى دقة">أعد قراءتها بدقة أعلى</button>
+          <button id="reai" title="أعد قراءة هذه الصفحة بالذكاء الاصطناعي (يحتاج مفتاحًا في «القراءة»)">اقرأها بالذكاء الاصطناعي</button>
           <label class="chk" style="align-items:center"><input type="checkbox" id="exclude"><span>استبعادها</span></label>
           <button class="good" id="done" title="Ctrl+Enter">تمّت مراجعتها ←</button>
         </div>
@@ -451,7 +504,7 @@ code,kbd{font-family:ui-monospace,Consolas,monospace;background:var(--sunk);padd
     </main>
   </div>
   <footer class="foot">
-    <span>محوِّل الكتب إلى وورد — إعداد: <b>كليب بن أحمد الزهراني</b> · الإصدار <span id="ver">2026.12.01-1</span></span>
+    <span>محوِّل الكتب إلى وورد — إعداد: <b>كليب بن أحمد الزهراني</b> · الإصدار <span id="ver">2026.12.01-3</span></span>
     <span>نص المصحف ومعجم الألفاظ مرخّصان بـ CC BY-SA 4.0 (تفاصيل المصادر في ملف README)</span>
   </footer>
 </div>
@@ -7488,6 +7541,224 @@ const fmtTime = s => s < 60 ? `${toAr(Math.ceil(s))} ث` : s < 3600 ? `${toAr(Ma
 function printedNo(p) { return p.n - state.range.from + state.range.printed; }
 const thr = () => +$("#thr").value;
 
+/* ============ شرح الخيار المختار تحت كل قائمة ============ */
+const HELP = {
+  mode: {
+    auto: "يأخذ النص المكتوب داخل الملف كما هو إن وُجد (سريع وبلا أخطاء قراءة)، ويقرأ الصفحات المصوَّرة بالتعرّف الضوئي. الأنسب لأكثر الكتب.",
+    text: "يأخذ النص المكتوب داخل الملف فقط، ولا يقرأ الصور؛ فالصفحة المصوَّرة تخرج فارغة. مفيد للكتب الحاسوبية الكبيرة لسرعته.",
+    ocr: "يقرأ كل صفحة صورةً ولو كان فيها نص مكتوب. استعمله إذا خرج النص المضمَّن رموزًا أو حروفًا مقلوبة أو آيات مفككة. أبطأ، ويحتاج مراجعة الكلمات المظلَّلة.",
+    aiauto: "يأخذ النص المضمَّن كالتلقائي، ويرسل الصفحات المصوَّرة وحدها إلى الذكاء الاصطناعي. يوفّر الحصة أو التكلفة، ودقته في المصوَّرة أعلى من التعرّف الضوئي.",
+    ai: "يرسل صورة كل صفحة إلى الذكاء الاصطناعي فينسخها بحركاتها وعناوينها وحواشيها. الأدق، ويصلح الملفات المعطوبة، لكنه يستهلك حصة المفتاح أو رصيده ويرسل الصفحات إلى الخدمة."
+  },
+  quality: {
+    fast: "قراءة واحدة لكل صفحة. مناسب للطباعة الواضحة أو لتجربة سريعة، وأخطاؤه أكثر في الصفحات الباهتة.",
+    good: "قراءة واحدة، ثم قراءة ثانية بإعداد مختلف للصفحات التي ضعفت ثقتها. أفضل توازن بين الوقت والدقة.",
+    best: "دقة صورة أعلى وقراءتان لكل صفحة، ويُختار الأفضل. للصفحات الصعبة والحواشي الصغيرة، وهو أبطأ بكثير، فاستعمله لصفحات معيّنة أو كتاب صغير."
+  },
+  enhance: {
+    auto: "تحسين الصورة: يوحّد الإضاءة ويبيّض الخلفية بقدر ما تحتاجه الصفحة. اتركه كما هو غالبًا.",
+    strong: "تحسين الصورة: تبييض شديد يزيل الظلال وصفرة الورق. للصفحات المصوَّرة بالجوال أو الداكنة أو المظلَّلة، وقد يمحو الحركات الدقيقة في الصفحات النظيفة.",
+    none: "تحسين الصورة: تُقرأ الصورة كما هي. جرّبه إذا كانت الصفحات نقية جدًّا وظهرت حروف متآكلة مع التحسين."
+  },
+  lang: {
+    ara: "اللغة: العربية وحدها، وهي أدق للكتب العربية الخالصة.",
+    "ara+eng": "اللغة: العربية والإنجليزية معًا، للكتب التي فيها كلمات أو مراجع لاتينية. قد تقلّ دقة العربية قليلًا."
+  }
+};
+function syncHelp() {
+  for (const id of Object.keys(HELP)) { const el = $("#help-" + id); if (el) el.textContent = HELP[id][$("#" + id).value] || ""; }
+  const m = $("#mode").value, ocrUsed = m !== "text";
+  const note = m === "text" ? " (لا يُستعمل مع «النص المضمَّن فقط»)" : /^ai/.test(m) ? " (يُستعمل فقط للصفحات التي يعتذر الذكاء الاصطناعي عن نسخها)" : "";
+  for (const id of ["quality", "enhance", "lang"]) { const el = $("#help-" + id); if (el && note) el.textContent += note; $("#" + id).closest("label").style.opacity = ocrUsed && !/^ai/.test(m) ? "" : ".6"; }
+}
+["mode", "quality", "enhance", "lang"].forEach(id => $("#" + id).addEventListener("change", syncHelp));
+syncHelp();
+
+/* ============ القراءة بالذكاء الاصطناعي (Gemini أو Claude) ============ */
+const AI = (() => {
+  const B = window.AI_BASE_OVERRIDE || {};
+  const GEM = B.gemini || "https://generativelanguage.googleapis.com/v1beta";
+  const CLA = B.claude || "https://api.anthropic.com/v1";
+  const FALLBACK = { gemini: ["gemini-2.5-flash", "gemini-2.5-pro"], claude: ["claude-sonnet-5-5", "claude-haiku-5-5", "claude-opus-5-5"] };
+  const GET_KEY = { gemini: "https://aistudio.google.com/apikey", claude: "https://console.anthropic.com/settings/keys" };
+  const NOTE = {
+    gemini: "تُرسل صورة كل صفحة إلى قوقل لتقرأها. للمفتاح المجاني حدّ في الدقيقة وفي اليوم؛ إذا بلغه توقّف التحويل، فأكمله لاحقًا بزر «أكمل التحويل». قد تعتذر الخدمة أحيانًا عن نسخ نص معروف كالآيات، فتُقرأ تلك الصفحة بالتعرّف الضوئي المعتاد.",
+    claude: "تُرسل صورة كل صفحة إلى أنثروبيك لتقرأها. الخدمة مدفوعة من رصيد حسابك بحسب عدد الصفحات؛ جرّب على صفحات قليلة أولًا لترى التكلفة في لوحة حسابك."
+  };
+  const store = { get: k => { try { return localStorage.getItem(k); } catch (e) { return null; } }, set: (k, v) => { try { v == null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} } };
+  let models = { gemini: null, claude: null };
+
+  class AIError extends Error { constructor(msg, kind) { super(msg); this.kind = kind; } }
+  const prov = () => $("#aiProv").value, key = () => $("#aiKey").value.trim(), model = () => $("#aiModel").value;
+
+  function prompt(o) {
+    return [
+      "أنت ناسخ دقيق لصفحات الكتب العربية. انسخ نص صورة الصفحة المرفقة كما هو حرفًا بحرف.",
+      "- لا تصحّح ولا تُكمل ولا تشرح ولا تترجم، ولا تُضف شيئًا ليس في الصورة.",
+      "- احفظ الحركات (التشكيل) والشدّة والهمزات كما هي في الصورة؛ ما لم يُشكَّل في الصورة لا تشكّله.",
+      "- اقرأ من اليمين إلى اليسار، وإن كانت الصفحة عمودين فاقرأ العمود الأيمن كاملًا ثم الأيسر.",
+      o.merge ? "- اكتب كل فقرة في سطر واحد، واجمع أسطرها المكسورة، ولا تقسم الكلمة المقطوعة في آخر السطر." : "- اكتب كل سطر من الصفحة في سطر.",
+      o.headings ? "- العنوان الرئيس اكتبه في سطر يبدأ بـ «# »، والعنوان الفرعي بـ «## »." : "- لا تضع علامات للعناوين.",
+      "- إن كان في أسفل الصفحة حواشٍ (هوامش) فاكتب قبلها سطرًا فيه «__________» وحده، ثم كل حاشية في سطر يبدأ برقمها بين قوسين مثل (١).",
+      "- أرقام الإحالة إلى الحواشي داخل المتن اكتبها بين قوسين مثل (١) في موضعها.",
+      "- الآيات اكتبها بين ﴿ ﴾ كما في الصورة، والأحاديث والنقول بين « » إن كانت كذلك.",
+      "- رمز الصلاة على النبي اكتبه ﷺ، ورموز الترضّي والترحّم اكتبها كلمات: (رضي الله عنه) ونحوها.",
+      o.dropNums || o.dropHeaders ? "- لا تنسخ رقم الصفحة ولا الترويسة المكررة أعلى الصفحة (اسم الكتاب أو الباب)." : "- انسخ رقم الصفحة والترويسة كما هما.",
+      "- الأرقام اكتبها بالشكل الذي في الصورة (عربية أو هندية).",
+      "- أخرج النص وحده بلا مقدمة ولا تعليق ولا علامات تنسيق أخرى. إن كانت الصفحة فارغة فلا تخرج شيئًا."
+    ].join("\n");
+  }
+
+  async function pageImage(page, maxSide) {
+    const v1 = page.getViewport({ scale: 1 });
+    const c = await renderCanvas(page, { width: Math.min(maxSide, maxSide * v1.width / Math.max(v1.width, v1.height)) });
+    const url = c.toDataURL("image/jpeg", 0.86);
+    c.width = c.height = 0;
+    return url.slice(url.indexOf(",") + 1);
+  }
+
+  const sleep = ms => new Promise(r => setTimeout(r, ms));
+  async function http(url, init) {
+    let r;
+    try { r = await fetch(url, init); }
+    catch (e) { throw new AIError("تعذّر الاتصال بالخدمة. تحقّق من الإنترنت، أو أن الشبكة لا تحجبها.", "net"); }
+    let j = null; try { j = await r.json(); } catch (e) {}
+    return { r, j };
+  }
+  function waitOf(r, j) {
+    const ra = +r.headers.get("retry-after"); if (ra > 0) return ra * 1000;
+    const det = j && j.error && (j.error.details || []).find(d => d.retryDelay);
+    if (det) return (parseFloat(det.retryDelay) || 20) * 1000;
+    return 20000;
+  }
+  function fail(r, j, p) {
+    const m = (j && j.error && (j.error.message || j.error.type)) || ("HTTP " + r.status);
+    if (r.status === 401 || r.status === 403 || /API key not valid|invalid x-api-key|authentication/i.test(m)) return new AIError("المفتاح غير صحيح أو لا صلاحية له.", "auth");
+    if (r.status === 429 && /per ?day|PerDay|daily/i.test(m)) return new AIError("انتهت الحصة اليومية لهذا المفتاح. أكمل التحويل غدًا، أو ضع مفتاحًا آخر.", "quota");
+    if (/credit balance|billing|insufficient/i.test(m)) return new AIError("رصيد الحساب لا يكفي. اشحن رصيدك في لوحة حسابك.", "quota");
+    if (r.status === 404 || /not found|not supported/i.test(m)) return new AIError(`النموذج «${model()}» غير متاح لهذا المفتاح؛ اختر غيره بعد «تحقّق من المفتاح».`, "model");
+    return new AIError((p === "gemini" ? "Gemini: " : "Claude: ") + m, "other");
+  }
+
+  // يرسل صورة الصفحة ويعيد نصها؛ يعيد المحاولة عند حدّ الطلبات في الدقيقة
+  async function readPage(page, o, onWait) {
+    const p = prov(), k = key(), md = model();
+    if (!k) throw new AIError("ضع مفتاح الاستخدام في «القراءة» أولًا.", "auth");
+    const img = await pageImage(page, p === "claude" ? 1568 : 2000);
+    for (let attempt = 0; attempt < 6; attempt++) {
+      let r, j;
+      if (p === "gemini") {
+        ({ r, j } = await http(`${GEM}/models/${encodeURIComponent(md)}:generateContent`, {
+          method: "POST", headers: { "content-type": "application/json", "x-goog-api-key": k },
+          body: JSON.stringify({ contents: [{ role: "user", parts: [{ text: prompt(o) }, { inline_data: { mime_type: "image/jpeg", data: img } }] }],
+            generationConfig: { temperature: 0, maxOutputTokens: 16384 } })
+        }));
+      } else {
+        ({ r, j } = await http(`${CLA}/messages`, {
+          method: "POST",
+          headers: { "content-type": "application/json", "x-api-key": k, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" },
+          body: JSON.stringify({ model: md, max_tokens: 16000, system: prompt(o),
+            messages: [{ role: "user", content: [{ type: "image", source: { type: "base64", media_type: "image/jpeg", data: img } }, { type: "text", text: "انسخ نص هذه الصفحة." }] }] })
+        }));
+      }
+      if (r.ok && j) {
+        if (p === "gemini") {
+          const c = (j.candidates || [])[0];
+          const t = c && c.content && (c.content.parts || []).filter(x => !x.thought && x.text).map(x => x.text).join("");
+          if (t != null && t !== "" ) return t;
+          const why = (c && c.finishReason) || (j.promptFeedback && j.promptFeedback.blockReason) || "";
+          if (why === "STOP") return "";
+          throw new AIError("اعتذرت الخدمة عن نسخ هذه الصفحة (" + why + ").", "refused");
+        }
+        const t = (j.content || []).filter(x => x.type === "text").map(x => x.text).join("");
+        if (j.stop_reason === "refusal") throw new AIError("اعتذرت الخدمة عن نسخ هذه الصفحة.", "refused");
+        return t;
+      }
+      const e = fail(r, j, p);
+      if (e.kind === "quota" || e.kind === "auth" || e.kind === "model") throw e;
+      if (r.status === 429 || r.status === 529 || r.status >= 500) { const w = Math.min(90000, waitOf(r, j)); onWait && onWait(w); await sleep(w); continue; }
+      throw e;
+    }
+    throw new AIError("الخدمة مشغولة؛ أكمل التحويل بعد قليل.", "busy");
+  }
+
+  // نص الصفحة من الخدمة ← بصيغة الأداة (# للعناوين، والخط ثم الحواشي)
+  function clean(t, o) {
+    t = String(t || "").replace(/^```[a-z]*\s*|```\s*$/g, "");
+    const out = [];
+    for (let l of t.split(/\r?\n/)) {
+      if (/^\s*[_\-–—ـ*]{5,}\s*$/.test(l)) { out.push("__________"); continue; }
+      const h = (l.match(/^\s*(#{1,3})\s+/) || [])[1];
+      l = Core.norm(h ? l.replace(/^\s*#{1,3}\s+/, "") : l).replace(/\*\*(.+?)\*\*/g, "$1");
+      if (!l) continue;
+      if (h && o.headings) out.push((h.length === 1 ? "# " : "## ") + l); else out.push(l);
+    }
+    let s = out.join("\n").replace(/(\n__________)+/g, "\n__________").replace(/^__________\n?/, "").replace(/\n__________$/, "");
+    if (o.tatweel) s = s.replace(/(?<=[ء-يً-ْ])ـ+(?=[ء-ي])/g, "");
+    return s.trim();
+  }
+
+  async function listModels() {
+    const p = prov(), k = key();
+    if (!k) throw new AIError("ضع المفتاح أولًا.", "auth");
+    if (p === "gemini") {
+      const { r, j } = await http(`${GEM}/models?pageSize=200`, { headers: { "x-goog-api-key": k } });
+      if (!r.ok) throw fail(r, j, p);
+      const ids = (j.models || []).filter(m => (m.supportedGenerationMethods || []).includes("generateContent"))
+        .map(m => m.name.replace(/^models\//, "")).filter(id => /^gemini-/.test(id) && !/tts|image|audio|live|embed|robotics|transcribe|translate|nano|omni|computer/.test(id));
+      const ver = id => parseFloat((id.match(/gemini-(\d+(?:\.\d+)?)/) || [])[1] || 0);
+      const rank = id => ver(id) * 10 + (/flash/.test(id) && !/lite/.test(id) ? 3 : /pro/.test(id) ? 2 : 1) - (/preview|exp|latest/.test(id) ? 5 : 0);
+      return [...new Set(ids)].sort((a, b) => rank(b) - rank(a));
+    }
+    const { r, j } = await http(`${CLA}/models?limit=100`, { headers: { "x-api-key": k, "anthropic-version": "2023-06-01", "anthropic-dangerous-direct-browser-access": "true" } });
+    if (!r.ok) throw fail(r, j, p);
+    const ids = (j.data || []).map(m => m.id);
+    const fam = id => /sonnet/.test(id) ? 0 : /opus/.test(id) ? 1 : /haiku/.test(id) ? 2 : 3;
+    return ids.map((id, i) => [id, i]).sort((a, b) => fam(a[0]) - fam(b[0]) || a[1] - b[1]).map(x => x[0]);
+  }
+
+  function fillModels(list, keep) {
+    const sel = $("#aiModel"), want = keep || store.get("kc-ai-model-" + prov());
+    sel.innerHTML = list.map(id => `<option value="${esc(id)}">${esc(id)}</option>`).join("");
+    if (want && list.includes(want)) sel.value = want;
+  }
+  function setState(t, cls) { const el = $("#aiState"); el.textContent = t; el.className = "hint " + (cls || ""); }
+  function syncProv() {
+    const p = prov();
+    $("#aiGet").href = GET_KEY[p]; $("#aiNote").textContent = NOTE[p];
+    $("#aiKey").value = store.get("kc-ai-key-" + p) || "";
+    fillModels(models[p] || FALLBACK[p]);
+    setState($("#aiKey").value ? "المفتاح محفوظ في هذا المتصفح." : "");
+    syncBtn();
+  }
+  function syncBtn() { const b = $("#reai"); if (b) b.hidden = !key(); }
+  function remember() {
+    const p = prov();
+    if ($("#aiRemember").checked) { store.set("kc-ai-key-" + p, key() || null); store.set("kc-ai-model-" + p, model()); }
+    else store.set("kc-ai-key-" + p, null);
+  }
+  function init() {
+    const showBox = () => { $("#aiBox").hidden = !/^ai/.test($("#mode").value); };
+    $("#mode").addEventListener("change", showBox);
+    const sp = store.get("kc-ai-prov"); if (sp) $("#aiProv").value = sp;
+    $("#aiProv").onchange = () => { store.set("kc-ai-prov", prov()); syncProv(); };
+    $("#aiKey").oninput = () => { remember(); syncBtn(); setState(""); };
+    $("#aiModel").onchange = remember;
+    $("#aiRemember").onchange = remember;
+    $("#aiCheck").onclick = async () => {
+      setState("يُتحقَّق…");
+      try {
+        const list = await listModels();
+        if (!list.length) throw new AIError("لم أجد نماذج تقرأ الصور لهذا المفتاح.", "model");
+        models[prov()] = list; fillModels(list, model()); remember();
+        setState(`المفتاح صالح · ${toAr(list.length)} نموذجًا متاحًا، واختير «${model()}».`, "ok");
+      } catch (e) { setState(e.message || String(e), "bad"); }
+    };
+    syncProv(); showBox();
+  }
+  return { init, readPage, clean, AIError, ready: () => !!key(), label: () => prov() === "claude" ? "Claude" : "Gemini" };
+})();
+
 /* ============ قراءة الملف ============ */
 let workerReady = null;
 function setupPdfjs() {
@@ -7600,11 +7871,28 @@ async function ocrLines(page, lines, o, slot) {
     }
   } finally { await worker.setParameters({ tessedit_pageseg_mode: "3" }); }
 }
+// تُرجع false إذا توقّف التحويل لخطأ في خدمة الذكاء الاصطناعي (مفتاح، حصة، اتصال)، فتبقى الصفحة غير محوَّلة
+async function readAI(page, p, o) {
+  try {
+    const t = await AI.readPage(page, o, w => setStatus(`بلغ حدّ الطلبات في الدقيقة؛ انتظار ${fmtTime(w / 1000)} ثم المتابعة…`));
+    p.aiRaw = t; p.aiBy = AI.label() + " · " + $("#aiModel").value;
+    return { lines: [], words: [], conf: null, ai: true };
+  } catch (e) {
+    console.error(e);
+    if (e.kind === "refused") { p.aiNote = e.message; return null; }
+    state.cancel = true; state.aiErr = e.message || String(e); return false;
+  }
+}
 async function extractOne(p, o, slot, forceOcr) {
   const page = await state.pdf.getPage(p.n);
   let res = null, source = "text", garbled = false;
-  p.err = null;
-  if (!forceOcr && o.mode !== "ocr") {
+  p.err = null; p.aiRaw = null; p.aiNote = null;
+  if (forceOcr === "ai" || (o.mode === "ai" && !forceOcr)) {
+    res = await readAI(page, p, o);
+    if (res === false) { page.cleanup(); return false; }
+    if (res) source = AI.clean(p.aiRaw, o) ? "ai" : "empty";
+  }
+  if (!res && !forceOcr && o.mode !== "ocr" && o.mode !== "ai") {
     const tc = await page.getTextContent({ disableNormalization: true });
     const raw = tc.items.map(i => i.str).join("");
     const ctrl = (raw.match(/[\u0000-\u0008\u000B-\u001F]/g) || []).length;
@@ -7628,13 +7916,18 @@ async function extractOne(p, o, slot, forceOcr) {
       res = { lines: r.lines, words: [], conf: null }; source = r.lines.length ? "text" : "empty";
     }
   }
+  if (!res && o.mode === "aiauto" && !forceOcr) {
+    res = await readAI(page, p, o);
+    if (res === false) { page.cleanup(); return false; }
+    if (res) source = AI.clean(p.aiRaw, o) ? "ai" : "empty";
+  }
   if (!res) {
-    try { res = await ocrPage(page, o, slot, forceOcr); source = res.lines.length ? "ocr" : "empty"; }
+    try { res = await ocrPage(page, o, slot, !!forceOcr); source = res.lines.length ? "ocr" : "empty"; }
     catch (e) { console.error(e); res = { lines: [], words: [], conf: null }; source = "empty"; p.err = "تعذّر التعرف الضوئي: " + (e.message || e); }
   }
   page.cleanup();
   p.lines = res.lines; p.words = res.words; p.conf = res.conf; prepWords(p);
-  p.source = source; p.warn = source === "text" && garbled ? (garbled === "quran" ? "آيات بخط المصحف لم تُقرأ — راجعها" : "حركات تالفة في الملف حُذفت — راجعها") : null;
+  p.source = source; p.warn = p.aiNote ? p.aiNote + " قُرئت بالتعرّف الضوئي." : source === "text" && garbled ? (garbled === "quran" ? "آيات بخط المصحف لم تُقرأ — راجعها" : "حركات تالفة في الملف حُذفت — راجعها") : null;
   p.ok = []; p.reviewed = false; p.edited = false; p.done = true;
 }
 function prepWords(p) {
@@ -7661,8 +7954,9 @@ function isNoiseLine(l) {
   return l.c != null ? (ok < 0.4 && l.c < 45) : ok < 0.15;
 }
 function finalText(p, o, keys) {
-  const lines = p.source === "ocr" ? p.lines.filter(l => !isNoiseLine(l)) : p.lines;
-  let t = Core.compose(lines, o, keys);
+  let t;
+  if (p.source === "ai") t = AI.clean(p.aiRaw != null ? p.aiRaw : p.text, o);
+  else { const lines = p.source === "ocr" ? p.lines.filter(l => !isNoiseLine(l)) : p.lines; t = Core.compose(lines, o, keys); }
   p.qfix = [];
   if (o.quran && Quran.ready()) { const r = Quran.fix(t); t = r.text; p.qfix = r.fixes; }
   return t;
@@ -7684,12 +7978,14 @@ async function run(resume) {
   if (!resume) makePages();
   const queue = state.pages.map((p, i) => i).filter(i => !state.pages[i].done && !state.pages[i].excluded);
   if (!queue.length) { setStatus("كل الصفحات محوَّلة."); return; }
+  if (/^ai/.test(o.mode) && !AI.ready()) { setStatus("اختر خدمة الذكاء الاصطناعي وضع مفتاح الاستخدام في «القراءة»، أو اختر طريقة استخراج أخرى."); $("#aiKey").focus(); return; }
+  state.aiErr = null;
   state.running = true; state.cancel = false; state.stoppedAt = null;
   $("#run").disabled = true; $("#resume").hidden = true; $("#stop").hidden = false; $("#stopHere").disabled = false;
   showReviewer(); buildMap(); if (!resume) showPage(0);
   const total = queue.length; let done = 0, ocrN = 0; const t0 = performance.now();
   const lowMem = IS_MOBILE || (navigator.deviceMemory && navigator.deviceMemory <= 4);
-  const K = o.mode === "text" || lowMem ? 1 : Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1));
+  const K = /^ai/.test(o.mode) ? (AI.label() === "Claude" ? 3 : 2) : o.mode === "text" || lowMem ? 1 : Math.max(1, Math.min(3, (navigator.hardwareConcurrency || 2) - 1));
   let qi = 0; const active = new Set();
   const tick = () => {
     const el = (performance.now() - t0) / 1000, eta = done ? el / done * (total - done) : 0;
@@ -7704,7 +8000,7 @@ async function run(resume) {
       qi++;
       const p = state.pages[i];
       active.add(p.n); tick();
-      await extractOne(p, o, slot, false);
+      if ((await extractOne(p, o, slot, false)) === false) { active.delete(p.n); tick(); return; }
       p.text = finalText(p, o, null);
       if (p.source === "ocr") ocrN++;
       active.delete(p.n); done++; tick();
@@ -7722,6 +8018,7 @@ async function run(resume) {
   const emp = state.pages.filter(p => p.done && p.source === "empty").length, dn = state.pages.filter(p => p.done).length;
   if (dn >= 3 && emp / dn > 0.5) { setStatus(`خرجت ${toAr(emp)} صفحة فارغة من ${toAr(dn)}. جرّب على حاسوب بمتصفح كروم أو إيدج، أو اختر «سريع» في إتقان التعرّف الضوئي.`, 1); updateResume(); updateStats(); enableExport(); return; }
   if (!left) msg = "اكتمل التحويل." + (nq ? ` صُحّحت ${toAr(nq)} آية من نص المصحف.` : "") + " راجع الصفحات المعلَّمة بالأصفر ثم صدّر الملف.";
+  else if (state.aiErr) msg = `توقّف التحويل: ${state.aiErr} بقيت ${toAr(left)} صفحة؛ أكملها بزر «أكمل التحويل».`;
   else if (state.cancel) msg = `أُوقف التحويل. بقيت ${toAr(left)} صفحة؛ راجع ما أُنجز ثم «أكمل التحويل».`;
   else msg = `توقّف عند الصفحة ${toAr(state.stoppedAt)} كما طلبت. بقيت ${toAr(left)} صفحة؛ غيّر صفحة التوقّف أو امسحها ثم «أكمل التحويل».`;
   setStatus(msg, left ? done / total : 1);
@@ -7803,7 +8100,7 @@ function showPage(i) {
   const chip = $("#srcChip"); const c = cls(p);
   chip.className = "chip " + (c || "ex");
   chip.textContent = p.excluded ? "مستبعدة" : !p.done ? "لم تُحوَّل بعد" : p.err ? p.err : p.source === "empty" ? "فارغة"
-    : p.warn ? p.warn : p.source === "ocr" ? `تعرّف ضوئي · الثقة ${toAr(Math.round(p.conf || 0))}٪` + (p.reviewed ? " · روجِعت" : "") : "نص مضمَّن" + (p.reviewed ? " · روجِعت" : "");
+    : p.warn ? p.warn : p.source === "ai" ? `قُرئت بالذكاء الاصطناعي (${p.aiBy || "Gemini/Claude"})` + (p.reviewed ? " · روجِعت" : "") : p.source === "ocr" ? `تعرّف ضوئي · الثقة ${toAr(Math.round(p.conf || 0))}٪` + (p.reviewed ? " · روجِعت" : "") : "نص مضمَّن" + (p.reviewed ? " · روجِعت" : "");
   const ed = $("#ed");
   if (ed.dataset.i != i || document.activeElement !== ed) {
     ed.innerHTML = p.done ? editorModel(p, thr()).html : "";
@@ -7812,6 +8109,7 @@ function showPage(i) {
   ed.contentEditable = p.done ? "true" : "false";
   $("#exclude").checked = !!p.excluded;
   $("#reocr").disabled = !state.pdf || state.running || !p.done;
+  $("#reai").disabled = !state.pdf || state.running;
   $("#done").disabled = !p.done;
   $("#done").textContent = p.reviewed ? "روجِعت ✓ — التالية ←" : "تمّت مراجعتها ←";
   $("#jump").value = "";
@@ -7911,7 +8209,7 @@ function markReviewed() {
 }
 
 function updateStats() {
-  const c = { text: 0, ocr: 0, empty: 0, ex: 0, rev: 0, need: 0 }; let cs = 0, cn = 0, sus = 0;
+  const c = { text: 0, ocr: 0, ai: 0, empty: 0, ex: 0, rev: 0, need: 0 }; let cs = 0, cn = 0, sus = 0;
   for (const p of state.pages) {
     if (p.excluded) { c.ex++; continue; }
     if (!p.done) continue;
@@ -7919,7 +8217,7 @@ function updateStats() {
     if (p.source === "ocr") { cs += p.conf || 0; cn++; if (p.reviewed) c.rev++; else { c.need++; sus += susCount(p); } }
   }
   const left = state.pages.filter(p => !p.done && !p.excluded).length;
-  $("#stats").innerHTML = `<span class="chip text">نصية: ${toAr(c.text)}</span><span class="chip ocr">مصوّرة: ${toAr(c.ocr)}${cn ? ` · ثقة ${toAr(Math.round(cs / cn))}٪` : ""}</span>`
+  $("#stats").innerHTML = `<span class="chip text">نصية: ${toAr(c.text)}</span><span class="chip ocr">مصوّرة: ${toAr(c.ocr)}${cn ? ` · ثقة ${toAr(Math.round(cs / cn))}٪` : ""}</span>` + (c.ai ? `<span class="chip ai">بالذكاء الاصطناعي: ${toAr(c.ai)}</span>` : "")
     + (c.ocr ? `<span class="chip rev">روجِع ${toAr(c.rev)} من ${toAr(c.ocr)}</span>` : "")
     + (c.empty ? `<span class="chip empty">فارغة: ${toAr(c.empty)}</span>` : "") + (c.ex ? `<span class="chip ex">مستبعدة: ${toAr(c.ex)}</span>` : "")
     + (left ? `<span class="chip ex">لم تُحوَّل: ${toAr(left)}</span>` : "");
@@ -8142,6 +8440,18 @@ $("#reocr").onclick = async () => {
   state.running = false; setStatus(`انتهت إعادة القراءة · الثقة ${toAr(Math.round(p.conf || 0))}٪.`);
   paintMap(state.cur); ed.dataset.i = ""; showPage(state.cur); updateStats(); enableExport();
 };
+$("#reai").onclick = async () => {
+  const p = state.pages[state.cur]; if (!state.pdf || state.running) return;
+  if (!AI.ready()) { setStatus("ضع مفتاح الذكاء الاصطناعي في «القراءة» أولًا."); return; }
+  state.running = true; state.cancel = false; state.aiErr = null; $("#reai").disabled = $("#reocr").disabled = true;
+  setStatus(`تُقرأ الصفحة ${toAr(p.n)} بالذكاء الاصطناعي…`);
+  const o = opts();
+  const ok = await extractOne(p, o, 0, "ai");
+  if (ok !== false) p.text = finalText(p, o, o.dropHeaders ? state.keys : null);
+  state.running = false; state.cancel = false; $("#reai").disabled = false;
+  setStatus(ok === false ? "تعذّرت القراءة: " + state.aiErr : p.source === "ai" ? "قُرئت الصفحة بالذكاء الاصطناعي. راجعها ثم تابع." : (p.warn || "انتهت القراءة."));
+  paintMap(state.cur); ed.dataset.i = ""; showPage(state.cur); updateStats(); enableExport();
+};
 $("#reapply").onclick = () => {
   const o = opts(); let n = 0;
   state.keys = Core.headerKeys(state.pages.filter(p => p.done && p.lines));
@@ -8197,7 +8507,7 @@ $("#exTxt").onclick = () => download(safeName() + " - للشاملة.txt", ["﻿
 
 $("#saveProj").onclick = () => {
   const data = { v: 2, fileName: state.fileName, meta: state.meta, range: state.range, pageSize: state.pageSize,
-    pages: state.pages.map(p => ({ n: p.n, text: p.text, qfix: p.qfix || [], splitTok: p.splitTok || [], source: p.source, conf: p.conf ?? null, warn: p.warn || null, excluded: !!p.excluded, edited: !!p.edited, reviewed: !!p.reviewed, done: !!p.done, ok: p.ok || [], lines: p.lines, words: (p.words || []).map(w => ({ t: w.t, c: w.c, b: w.b, ...(w.s ? { s: w.s } : {}) })) })) };
+    pages: state.pages.map(p => ({ n: p.n, text: p.text, ...(p.aiRaw != null ? { aiRaw: p.aiRaw, aiBy: p.aiBy } : {}), qfix: p.qfix || [], splitTok: p.splitTok || [], source: p.source, conf: p.conf ?? null, warn: p.warn || null, excluded: !!p.excluded, edited: !!p.edited, reviewed: !!p.reviewed, done: !!p.done, ok: p.ok || [], lines: p.lines, words: (p.words || []).map(w => ({ t: w.t, c: w.c, b: w.b, ...(w.s ? { s: w.s } : {}) })) })) };
   download(safeName() + " - مشروع.json", [JSON.stringify(data)], "application/json");
 };
 $("#loadProj").onclick = () => $("#projFile").click();
@@ -8219,6 +8529,7 @@ $("#projFile").onchange = async e => {
 window.addEventListener("beforeunload", e => { if (state.pages.some(p => p.edited || p.reviewed)) { e.preventDefault(); e.returnValue = ""; } });
 if (!window.pdfjsLib) setStatus("تعذّر تحميل مكتبة قراءة PDF. الأداة تحتاج اتصالًا بالإنترنت عند فتحها.");
 window.__Core = Core;
+AI.init();
 </script>
 </body>
 </html>
